@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+artifacts/
+datasets/
+logs/
+checkpoints/
+tools/
+third_party/
+.claude/
+.tmp_testdata/
+results.tsv
+run.log
+test.log
+fsd.log

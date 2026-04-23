@@ -1,0 +1,138 @@
+name: ${COMPOSE_PROJECT_NAME:-fsd-stack}
+
+x-common-env: &common-env
+  TZ: ${TZ:-Asia/Seoul}
+  ARTIFACTS_DIR: /artifacts
+  DATASETS_DIR: /datasets
+  LOGS_DIR: /logs
+  CHECKPOINTS_DIR: /checkpoints
+
+x-shared-volumes: &shared-volumes
+  - ./:/workspace
+  - artifacts:/artifacts
+  - datasets:/datasets
+  - logs:/logs
+  - checkpoints:/checkpoints
+
+x-python-service: &python-service
+  image: python:3.11-slim
+  working_dir: /workspace
+  environment:
+    <<: *common-env
+  volumes: *shared-volumes
+  networks:
+    - interop
+  restart: unless-stopped
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - "print('healthy')"
+    interval: 30s
+    timeout: 5s
+    retries: 3
+
+services:
+  carla:
+    image: carlasim/carla:0.9.15
+    command: >
+      /bin/bash -lc "./CarlaUE4.sh
+      -RenderOffScreen
+      -quality-level=${CARLA_QUALITY_LEVEL:-Low}
+      -carla-rpc-port=${CARLA_RPC_PORT:-2000}"
+    environment:
+      SDL_VIDEODRIVER: offscreen
+      TZ: ${TZ:-Asia/Seoul}
+    ports:
+      - "${CARLA_RPC_PORT:-2000}:2000"
+      - "${CARLA_STREAM_PORT:-2001}:2001"
+    volumes:
+      - logs:/logs
+      - datasets:/datasets
+    networks:
+      - interop
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - bash -lc "echo > /dev/tcp/127.0.0.1/2000"
+      interval: 20s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: ["gpu"]
+
+  perception:
+    <<: *python-service
+    depends_on:
+      carla:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SERVICE_NAME: perception
+      CARLA_HOST: carla
+      CARLA_PORT: 2000
+      NVIDIA_VISIBLE_DEVICES: ${PERCEPTION_GPU:-0}
+    command:
+      - sleep
+      - infinity
+
+  worldmodel:
+    <<: *python-service
+    depends_on:
+      carla:
+        condition: service_healthy
+      perception:
+        condition: service_started
+    environment:
+      <<: *common-env
+      SERVICE_NAME: worldmodel
+      PERCEPTION_HOST: perception
+      PERCEPTION_PORT: 8000
+      NVIDIA_VISIBLE_DEVICES: ${WORLDMODEL_GPU:-1}
+    command:
+      - sleep
+      - infinity
+
+  planner:
+    <<: *python-service
+    depends_on:
+      worldmodel:
+        condition: service_started
+    environment:
+      <<: *common-env
+      SERVICE_NAME: planner
+      WORLDMODEL_HOST: worldmodel
+      WORLDMODEL_PORT: 8100
+      NVIDIA_VISIBLE_DEVICES: ${PLANNER_GPU:-}
+    command:
+      - sleep
+      - infinity
+
+  ops:
+    <<: *python-service
+    depends_on:
+      planner:
+        condition: service_started
+    environment:
+      <<: *common-env
+      SERVICE_NAME: ops
+      PLANNER_HOST: planner
+      PLANNER_PORT: 8200
+    command:
+      - sleep
+      - infinity
+
+networks:
+  interop:
+    driver: bridge
+
+volumes:
+  artifacts:
+  datasets:
+  logs:
+  checkpoints:

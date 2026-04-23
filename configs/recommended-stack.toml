@@ -1,0 +1,35 @@
+[selection]
+baseline = "VAD"
+debug_route_set = "drivetransformer_bench2drive_dev10"
+full_route_set = "bench2drive220"
+
+[carla.canonical]
+version = "0.9.15"
+additional_maps_required = true
+role = "official Bench2Drive closed-loop target"
+
+[carla.local]
+path = "C:/CARLA_0.9.16"
+version = "0.9.16"
+python_wheel = "C:/CARLA_0.9.16/PythonAPI/carla/dist/carla-0.9.16-cp312-cp312-win_amd64.whl"
+status = "deviation"
+role = "local simulator bring-up and Windows runtime smoke"
+
+[repos.bench2drive]
+url = "https://github.com/Thinklab-SJTU/Bench2Drive.git"
+path = "E:/shinhyeong/third_party/Bench2Drive"
+branch = "main"
+commit = "8d587ec73fecf100028628e3453eba9e9945b659"
+
+[repos.bench2drive_zoo]
+url = "https://github.com/Thinklab-SJTU/Bench2DriveZoo.git"
+path = "E:/shinhyeong/third_party/Bench2DriveZoo"
+branch = "uniad/vad"
+commit = "498c1f799dd90faf840dedb3f0d3234ec2e567db"
+
+[paths]
+vad_agent = "E:/shinhyeong/third_party/Bench2DriveZoo/team_code/vad_b2d_agent.py"
+vad_config = "E:/shinhyeong/third_party/Bench2DriveZoo/adzoo/vad/configs/VAD/VAD_base_e2e_b2d.py"
+dev10_routes = "E:/shinhyeong/third_party/Bench2Drive/leaderboard/data/drivetransformer_bench2drive_dev10.xml"
+full_routes = "E:/shinhyeong/third_party/Bench2Drive/leaderboard/data/bench2drive220.xml"
+
