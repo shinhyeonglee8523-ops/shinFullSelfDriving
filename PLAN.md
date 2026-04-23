@@ -33,11 +33,15 @@
 3. Compute FSD composite.
 4. Record the unchanged baseline in `results.tsv`.
 
-## First Experiment Hypothesis
+## Current Experiment Hypothesis
 
-- Hypothesis: Route 0 can regain progress beyond the old `(82, 25)` blockage
-  without new collisions if the planner commits lateral authority earlier
-  while staying strictly envelope-safe and never allowing
+- Experiment 1 (`discard`): low-speed earlier lateral commitment for close
+  static chains improved `score_route_mean` slightly but introduced a new
+  layout collision.
+- Experiment 2 hypothesis: Route 0 can regain progress beyond the old
+  `(82, 25)` blockage without new collisions if the planner adds a
+  side-biased ultra-wide safe tier only for close static chains, while keeping
+  the default transition shape and never allowing
   `planner_selected_candidate_collides` to become a moving policy.
 
 ## Acceptance Rule
